@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator KAK Otomatis - Puskesmas Kepulauan Seribu Utara</title>
+  <style>
+    :root {
+      --bg-page: #eef4fa;
+      --card-bg: #ffffff;
+      --card-soft: #eff6ff;
+      --border-soft: #cfe0f0;
+      --accent: #1d4ed8;
+      --accent-dark: #1e3a8a;
+      --blue-mid: #2563eb;
+      --accent-ring: rgba(37, 99, 235, 0.18);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg-page);
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text-main);
+    }
+
+    .app-layout {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* FORM PANEL */
+    .form-panel {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.08);
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
+    .form-header {
+      background: var(--card-soft);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .form-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #ffffff;
+      border: 1px solid #93c5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .form-panel h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--accent-dark);
+    }
+    .form-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-group { margin-bottom: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--accent-dark);
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #ffffff;
+      color: var(--text-main);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue-mid);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .hint { font-size: 11px; color: var(--text-muted); margin-top: 3px; line-height: 1.3; }
+
+    /* BARIS DINAMIS BAGIAN IV & IX */
+    .dyn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dyn-card {
+      background: #f8fafc;
+      border: 1px solid #d5e3f2;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .dyn-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .btn-remove {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-remove:hover { background: #fecaca; }
+    .dyn-card input[type="text"] {
+      margin-bottom: 6px;
+    }
+    .dyn-card textarea {
+      min-height: 52px;
+    }
+    .btn-add {
+      margin-top: 6px;
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--card-soft);
+      color: var(--accent);
+      border: 1px dashed #93c5fd;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-add:hover { background: #dbeafe; }
+
+    /* TOMBOL CENTANG BULAN */
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .month-chip {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 6px;
+      padding: 5px 0;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .month-chip:hover {
+      border-color: var(--blue-mid);
+      color: var(--accent);
+    }
+    .month-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px dashed #bfdbfe;
+      margin: 14px 0;
+    }
+
+    .btn-print {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, var(--blue-mid) 0%, var(--accent-dark) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-print:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    /* PREVIEW PAGE A4 - ARIAL 12PT, SPASI 1,5 */
+    .preview-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 18mm 20mm;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #000000;
+    }
+
+    .doc-title-block {
+      text-align: center;
+      font-weight: 700;
+      font-size: 12pt;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .kak-section {
+      margin-top: 14px;
+    }
+    .kak-heading {
+      font-weight: 700;
+      font-size: 12pt;
+      line-height: 1.5;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: flex;
+      gap: 8px;
+    }
+    .kak-roman { min-width: 28px; }
+    .kak-subheading {
+      font-weight: 700;
+      font-size: 12pt;
+      line-height: 1.5;
+      margin: 6px 0 3px 36px;
+    }
+    .kak-body {
+      margin: 0 0 8px 36px;
+      font-size: 12pt;
+      line-height: 1.5;
+      text-align: justify;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .kak-indent { text-indent: 28px; }
+    .kak-list {
+      margin: 2px 0 8px 54px;
+      padding: 0;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+    .kak-list li {
+      margin-bottom: 4px;
+      text-align: justify;
+      overflow-wrap: anywhere;
+    }
+    .kak-ul {
+      margin: 2px 0 8px 54px;
+      padding: 0;
+      font-size: 12pt;
+      line-height: 1.5;
+      list-style-type: disc;
+    }
+    .kak-ul li {
+      margin-bottom: 4px;
+      text-align: justify;
+      overflow-wrap: anywhere;
+    }
+
+    /* TABEL KAK */
+    .kak-table-wrap { margin: 6px 0 10px 36px; }
+    .kak-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      page-break-inside: auto;
+    }
+    .kak-table th, .kak-table td {
+      border: 1px solid #000000;
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .kak-table th {
+      text-align: center;
+      font-weight: 700;
+      background: #f1f5f9;
+    }
+    .kak-table td.center { text-align: center; }
+    .rincian-cell { white-space: pre-wrap; }
+
+    .jadwal-table th, .jadwal-table td {
+      padding: 5px 4px;
+      font-size: 12pt;
+      line-height: 1.5;
+    }
+    .jadwal-table td.mark {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* TANDA TANGAN */
+    .ttd-wrapper {
+      margin-top: 28px;
+      font-size: 12pt;
+      line-height: 1.5;
+      page-break-inside: avoid;
+    }
+    .ttd-top-row, .ttd-bottom-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      text-align: center;
+    }
+    .ttd-role { min-height: 36px; }
+    .ttd-space { height: 64px; }
+    .ttd-name { font-weight: 700; text-decoration: underline; }
+    .ttd-nip { font-size: 12pt; line-height: 1.5; }
+
+    /* PRINT STYLES */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 15mm 18mm;
+      }
+      body {
+        background: #ffffff;
+        padding: 0;
+        margin: 0;
+      }
+      .no-print { display: none !important; }
+      .app-layout { display: block; max-width: none; }
+      .preview-stack { display: block; }
+      .page {
+        width: 100%;
+        min-height: auto;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+        font-size: 12pt;
+        line-height: 1.5;
+      }
+      .kak-table th {
+        background: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-layout">
+  <!-- PANEL FORM INPUT -->
+  <div class="form-panel no-print">
+    <div class="form-header">
+      <div class="form-badge">Format KAK Otomatis</div>
+      <h2>Puskesmas Kepulauan Seribu Utara</h2>
+      <p class="form-sub">KAK (I–XI) • Arial 12 • Spasi 1,5 • Kertas A4</p>
+    </div>
+
+    <div class="form-group">
+      <label for="inJudul">Judul Kegiatan</label>
+      <input type="text" id="inJudul" placeholder="Contoh: AUDIT DOKUMEN" oninput="renderAll()">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inInstansi">Nama Instansi</label>
+        <input type="text" id="inInstansi" value="PUSKESMAS KEPULAUAN SERIBU UTARA" oninput="renderAll()">
+      </div>
+      <div class="form-group">
+        <label for="inTahun">Tahun</label>
+        <input type="text" id="inTahun" value="2026" oninput="renderAll()">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="inPendahuluan">I. Pendahuluan</label>
+      <textarea id="inPendahuluan" placeholder="Uraian singkat pendahuluan..." oninput="renderAll()"></textarea>
+      <div class="hint">Tekan Enter untuk membuat paragraf baru otomatis menjorok.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="inLatarBelakang">II. Latar Belakang</label>
+      <textarea id="inLatarBelakang" placeholder="Uraian latar belakang kegiatan..." oninput="renderAll()"></textarea>
+      <div class="hint">Tekan Enter untuk membuat paragraf baru otomatis menjorok.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="inTujuanUmum">III. Tujuan — 3.1 Tujuan Umum</label>
+      <textarea id="inTujuanUmum" placeholder="Tujuan umum pelaksanaan kegiatan..." oninput="renderAll()"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="inTujuanKhusus">III. Tujuan — 3.2 Tujuan Khusus</label>
+      <textarea id="inTujuanKhusus" placeholder="1 baris = 1 poin tujuan khusus" oninput="renderAll()"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>IV. Kegiatan Pokok &amp; Rincian Kegiatan</label>
+      <div class="dyn-list" id="kegInputs"></div>
+      <button type="button" class="btn-add" onclick="addKegiatanRow()">+ Tambah Baris Kegiatan</button>
+    </div>
+
+    <div class="form-group">
+      <label for="inCara">V. Cara Melaksanakan Kegiatan</label>
+      <textarea id="inCara" placeholder="1 baris = 1 langkah pelaksanaan&#10;Contoh:&#10;Menyusun rencana dan instrumen kegiatan&#10;Melaksanakan kegiatan sesuai jadwal" oninput="renderAll()"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="inSasaran">VI. Sasaran</label>
+      <textarea id="inSasaran" placeholder="1 baris = 1 sasaran (misal: Kasatpel UKM, PJ Klaster, Kader)" oninput="renderAll()"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="inDasarHukum">VII. Dasar Hukum</label>
+      <textarea id="inDasarHukum" placeholder="1 baris = 1 dasar hukum (diurutkan sesuai hirarki peraturan)" oninput="renderAll()"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="inAnggaran">VIII. Sumber Anggaran</label>
+      <textarea id="inAnggaran" placeholder="Contoh: Tanpa sumber anggaran / Dibebankan pada DPA BLUD Puskesmas Kepulauan Seribu Utara..." oninput="renderAll()"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>IX. Jadwal Kegiatan (Jan–Des)</label>
+      <div class="dyn-list" id="jadwalInputs"></div>
+      <button type="button" class="btn-add" onclick="addJadwalRow()">+ Tambah Jadwal Kegiatan</button>
+      <div class="hint">Klik nama bulan yang diinginkan. Otomatis diberi tanda <b>x</b> di tabel A4.</div>
+    </div>
+
+    <div class="form-group">
+      <label for="inEvaluasi">X. Evaluasi Pelaksanaan Kegiatan &amp; Pelaporan</label>
+      <textarea id="inEvaluasi" placeholder="Uraian evaluasi pelaksanaan dan pelaporan kegiatan..." oninput="renderAll()"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="inPencatatan">XI. Pencatatan, Pelaporan &amp; Evaluasi Kegiatan</label>
+      <textarea id="inPencatatan" placeholder="Uraian pencatatan, pelaporan, dan evaluasi kegiatan..." oninput="renderAll()"></textarea>
+    </div>
+
+    <hr class="divider">
+
+    <div class="form-group">
+      <label for="inKotaTgl">Kota &amp; Tanggal (Kanan Atas TTD)</label>
+      <input type="text" id="inKotaTgl" value="Jakarta, " placeholder="Contoh: Jakarta, 29 Desember 2026" oninput="renderAll()">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inJabatanKiri">Jabatan Mengetahui (Kiri)</label>
+        <input type="text" id="inJabatanKiri" value="Kepala Puskesmas Kepulauan Seribu Utara" oninput="renderAll()">
+      </div>
+      <div class="form-group">
+        <label for="inJabatanKanan">Jabatan Penyusun (Kanan)</label>
+        <input type="text" id="inJabatanKanan" placeholder="Contoh: Kasatpel UKM" oninput="renderAll()">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inNamaKiri">Nama (Kiri)</label>
+        <input type="text" id="inNamaKiri" placeholder="Nama lengkap" oninput="renderAll()">
+      </div>
+      <div class="form-group">
+        <label for="inNipKiri">NIP (Kiri)</label>
+        <input type="text" id="inNipKiri" placeholder="NIP" oninput="renderAll()">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inNamaKanan">Nama (Kanan)</label>
+        <input type="text" id="inNamaKanan" placeholder="Nama lengkap" oninput="renderAll()">
+      </div>
+      <div class="form-group">
+        <label for="inNipKanan">NIP (Kanan)</label>
+        <input type="text" id="inNipKanan" placeholder="NIP" oninput="renderAll()">
+      </div>
+    </div>
+
+    <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+
+  <!-- PRATINJAU KAK A4 -->
+  <div class="preview-stack">
+    <div class="page">
+      <div class="doc-title-block">
+        KERANGKA ACUAN KEGIATAN<br>
+        <span id="outJudul">[NAMA KEGIATAN]</span><br>
+        <span id="outInstansi">PUSKESMAS KEPULAUAN SERIBU UTARA</span><br>
+        TAHUN <span id="outTahun">2026</span>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">I.</span><span>PENDAHULUAN</span></div>
+        <div id="outPendahuluan"></div>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">II.</span><span>LATAR BELAKANG</span></div>
+        <div id="outLatarBelakang"></div>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">III.</span><span>TUJUAN</span></div>
+        <div class="kak-subheading">3.1 TUJUAN UMUM</div>
+        <div id="outTujuanUmum"></div>
+        <div class="kak-subheading">3.2 TUJUAN KHUSUS</div>
+        <ul class="kak-ul" id="outTujuanKhusus">
+          <li>[Poin tujuan khusus]</li>
+        </ul>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">IV.</span><span>KEGIATAN POKOK DAN RINCIAN KEGIATAN</span></div>
+        <div class="kak-table-wrap">
+          <table class="kak-table">
+            <thead>
+              <tr>
+                <th style="width: 52px;">No.</th>
+                <th style="width: 32%;">Kegiatan Pokok</th>
+                <th>Rincian Kegiatan</th>
+              </tr>
+            </thead>
+            <tbody id="outKegiatanBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">V.</span><span>CARA MELAKSANAKAN KEGIATAN</span></div>
+        <ol class="kak-list" id="outCara">
+          <li>[Langkah pelaksanaan kegiatan]</li>
+        </ol>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">VI.</span><span>SASARAN</span></div>
+        <ul class="kak-ul" id="outSasaran">
+          <li>[Sasaran kegiatan]</li>
+        </ul>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">VII.</span><span>DASAR HUKUM</span></div>
+        <ol class="kak-list" id="outDasarHukum">
+          <li>[Dasar hukum pelaksanaan kegiatan]</li>
+        </ol>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">VIII.</span><span>SUMBER ANGGARAN</span></div>
+        <div id="outAnggaran"></div>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">IX.</span><span>JADWAL KEGIATAN</span></div>
+        <div class="kak-table-wrap">
+          <table class="kak-table jadwal-table">
+            <thead>
+              <tr>
+                <th style="width: 44px;">No</th>
+                <th>Kegiatan</th>
+                <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th>
+                <th>Mei</th><th>Jun</th><th>Jul</th><th>Ags</th>
+                <th>Sep</th><th>Okt</th><th>Nov</th><th>Des</th>
+              </tr>
+            </thead>
+            <tbody id="outJadwalBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">X.</span><span>EVALUASI PELAKSANAAN KEGIATAN DAN PELAPORAN</span></div>
+        <div id="outEvaluasi"></div>
+      </div>
+
+      <div class="kak-section">
+        <div class="kak-heading"><span class="kak-roman">XI.</span><span>PENCATATAN, PELAPORAN DAN EVALUASI KEGIATAN</span></div>
+        <div id="outPencatatan"></div>
+      </div>
+
+      <div class="ttd-wrapper">
+        <div class="ttd-top-row">
+          <div>
+            <div>&nbsp;</div>
+            <div>Mengetahui,</div>
+            <div class="ttd-role" id="outJabatanKiri">Kepala Puskesmas Kepulauan Seribu Utara</div>
+          </div>
+          <div>
+            <div id="outKotaTgl">Jakarta, [tanggal bulan tahun]</div>
+            <div>Penyusun,</div>
+            <div class="ttd-role" id="outJabatanKanan">[Jabatan Penyusun]</div>
+          </div>
+        </div>
+        <div class="ttd-space"></div>
+        <div class="ttd-bottom-row">
+          <div>
+            <div class="ttd-name" id="outNamaKiri">[Nama]</div>
+            <div class="ttd-nip" id="outNipKiri">NIP [NIP]</div>
+          </div>
+          <div>
+            <div class="ttd-name" id="outNamaKanan">[Nama]</div>
+            <div class="ttd-nip" id="outNipKanan">NIP [NIP]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+  let kegiatanRows = [{ pokok: '', rincian: '' }];
+  let jadwalRows = [{ nama: '', bulan: [] }];
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getLines(id) {
+    return document.getElementById(id).value
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean);
+  }
+
+  function renderParagraphs(elId, rawText, fallback) {
+    const lines = rawText
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean);
+
+    const items = lines.length ? lines : [fallback];
+    document.getElementById(elId).innerHTML = items
+      .map(i => `<p class="kak-body kak-indent">${escapeHtml(i)}</p>`)
+      .join('');
+  }
+
+  function renderList(elId, lines, fallback) {
+    const items = lines.length ? lines : [fallback];
+    document.getElementById(elId).innerHTML = items.map(i => `<li>${escapeHtml(i)}</li>`).join('');
+  }
+
+  /* BAGIAN IV: KEGIATAN POKOK & RINCIAN */
+  function renderKegiatanInputs() {
+    const wrap = document.getElementById('kegInputs');
+    wrap.innerHTML = kegiatanRows.map((row, idx) => `
+      <div class="dyn-card">
+        <div class="dyn-card-head">
+          <span>Baris ${idx + 1}</span>
+          ${kegiatanRows.length > 1 ? `<button type="button" class="btn-remove" onclick="removeKegiatanRow(${idx})">Hapus</button>` : ''}
+        </div>
+        <input type="text" placeholder="Kegiatan Pokok (misal: Audit Kecukupan)" value="${escapeHtml(row.pokok)}" oninput="updateKegiatanRow(${idx}, 'pokok', this.value)">
+        <textarea placeholder="Rincian Kegiatan..." oninput="updateKegiatanRow(${idx}, 'rincian', this.value)">${escapeHtml(row.rincian)}</textarea>
+      </div>
+    `).join('');
+  }
+
+  function addKegiatanRow() {
+    kegiatanRows.push({ pokok: '', rincian: '' });
+    renderKegiatanInputs();
+    renderKegiatanPreview();
+  }
+
+  function removeKegiatanRow(idx) {
+    kegiatanRows.splice(idx, 1);
+    if (kegiatanRows.length === 0) kegiatanRows.push({ pokok: '', rincian: '' });
+    renderKegiatanInputs();
+    renderKegiatanPreview();
+  }
+
+  function updateKegiatanRow(idx, field, val) {
+    kegiatanRows[idx][field] = val;
+    renderKegiatanPreview();
+  }
+
+  function renderKegiatanPreview() {
+    const tbody = document.getElementById('outKegiatanBody');
+    const hasAny = kegiatanRows.some(r => r.pokok.trim() || r.rincian.trim());
+    if (!hasAny) {
+      tbody.innerHTML = '<tr><td class="center">1</td><td>[Kegiatan pokok]</td><td>[Rincian kegiatan]</td></tr>';
+      return;
+    }
+    tbody.innerHTML = kegiatanRows.map((r, idx) => `
+      <tr>
+        <td class="center">${idx + 1}</td>
+        <td>${escapeHtml(r.pokok.trim() || '-')}</td>
+        <td class="rincian-cell">${escapeHtml(r.rincian.trim() || '-')}</td>
+      </tr>
+    `).join('');
+  }
+
+  /* BAGIAN IX: JADWAL KEGIATAN (KLIK BULAN) */
+  function renderJadwalInputs() {
+    const wrap = document.getElementById('jadwalInputs');
+    wrap.innerHTML = jadwalRows.map((row, idx) => `
+      <div class="dyn-card">
+        <div class="dyn-card-head">
+          <span>Jadwal ${idx + 1}</span>
+          ${jadwalRows.length > 1 ? `<button type="button" class="btn-remove" onclick="removeJadwalRow(${idx})">Hapus</button>` : ''}
+        </div>
+        <input type="text" placeholder="Nama kegiatan (misal: Audit Kecukupan)" value="${escapeHtml(row.nama)}" oninput="updateJadwalNama(${idx}, this.value)">
+        <div class="month-grid">
+          ${BULAN.map((b, mIdx) => {
+            const active = row.bulan.includes(mIdx) ? 'active' : '';
+            return `<button type="button" class="month-chip ${active}" onclick="toggleBulan(${idx}, ${mIdx})">${b}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function addJadwalRow() {
+    jadwalRows.push({ nama: '', bulan: [] });
+    renderJadwalInputs();
+    renderJadwalPreview();
+  }
+
+  function removeJadwalRow(idx) {
+    jadwalRows.splice(idx, 1);
+    if (jadwalRows.length === 0) jadwalRows.push({ nama: '', bulan: [] });
+    renderJadwalInputs();
+    renderJadwalPreview();
+  }
+
+  function updateJadwalNama(idx, val) {
+    jadwalRows[idx].nama = val;
+    renderJadwalPreview();
+  }
+
+  function toggleBulan(idx, mIdx) {
+    const list = jadwalRows[idx].bulan;
+    const pos = list.indexOf(mIdx);
+    if (pos === -1) {
+      list.push(mIdx);
+    } else {
+      list.splice(pos, 1);
+    }
+    renderJadwalInputs();
+    renderJadwalPreview();
+  }
+
+  function renderJadwalPreview() {
+    const tbody = document.getElementById('outJadwalBody');
+    const hasAny = jadwalRows.some(r => r.nama.trim() || r.bulan.length > 0);
+    if (!hasAny) {
+      const cells = BULAN.map((_, mIdx) => `<td class="mark">${(mIdx === 5 || mIdx === 11) ? 'x' : ''}</td>`).join('');
+      tbody.innerHTML = `<tr><td class="center">1</td><td>[Nama kegiatan]</td>${cells}</tr>`;
+      return;
+    }
+    tbody.innerHTML = jadwalRows.map((r, idx) => {
+      const cells = BULAN.map((_, mIdx) => `<td class="mark">${r.bulan.includes(mIdx) ? 'x' : ''}</td>`).join('');
+      return `<tr><td class="center">${idx + 1}</td><td>${escapeHtml(r.nama.trim() || '-')}</td>${cells}</tr>`;
+    }).join('');
+  }
+
+  function renderAll() {
+    const val = id => document.getElementById(id).value.trim();
+    const rawVal = id => document.getElementById(id).value;
+
+    document.getElementById('outJudul').textContent = (val('inJudul') || '[NAMA KEGIATAN]').toUpperCase();
+    document.getElementById('outInstansi').textContent = (val('inInstansi') || 'PUSKESMAS KEPULAUAN SERIBU UTARA').toUpperCase();
+    document.getElementById('outTahun').textContent = val('inTahun') || '2026';
+
+    renderParagraphs('outPendahuluan', rawVal('inPendahuluan'), '[Uraian pendahuluan kegiatan]');
+    renderParagraphs('outLatarBelakang', rawVal('inLatarBelakang'), '[Uraian latar belakang kegiatan]');
+    renderParagraphs('outTujuanUmum', rawVal('inTujuanUmum'), '[Uraian tujuan umum]');
+
+    renderList('outTujuanKhusus', getLines('inTujuanKhusus'), '[Poin tujuan khusus]');
+    renderKegiatanPreview();
+    renderList('outCara', getLines('inCara'), '[Langkah pelaksanaan kegiatan]');
+    renderList('outSasaran', getLines('inSasaran'), '[Sasaran kegiatan]');
+    renderList('outDasarHukum', getLines('inDasarHukum'), '[Dasar hukum pelaksanaan kegiatan]');
+
+    renderParagraphs('outAnggaran', rawVal('inAnggaran'), '[Tanpa sumber anggaran / Sumber anggaran DPA BLUD]');
+    renderJadwalPreview();
+
+    renderParagraphs('outEvaluasi', rawVal('inEvaluasi'), '[Uraian evaluasi pelaksanaan kegiatan dan pelaporan]');
+    renderParagraphs('outPencatatan', rawVal('inPencatatan'), '[Uraian pencatatan, pelaporan, dan evaluasi kegiatan]');
+
+    const kotaTgl = val('inKotaTgl');
+    document.getElementById('outKotaTgl').textContent = (kotaTgl && kotaTgl !== 'Jakarta,') ? kotaTgl : 'Jakarta, [tanggal bulan tahun]';
+    document.getElementById('outJabatanKiri').textContent = val('inJabatanKiri') || 'Kepala Puskesmas Kepulauan Seribu Utara';
+    document.getElementById('outJabatanKanan').textContent = val('inJabatanKanan') || '[Jabatan Penyusun]';
+    document.getElementById('outNamaKiri').textContent = val('inNamaKiri') || '[Nama]';
+    document.getElementById('outNipKiri').textContent = val('inNipKiri') ? `NIP ${val('inNipKiri')}` : 'NIP [NIP]';
+    document.getElementById('outNamaKanan').textContent = val('inNamaKanan') || '[Nama]';
+    document.getElementById('outNipKanan').textContent = val('inNipKanan') ? `NIP ${val('inNipKanan')}` : 'NIP [NIP]';
+  }
+
+  renderKegiatanInputs();
+  renderJadwalInputs();
+  renderAll();
+</script>
+
+</body>
+</html>
