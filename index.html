@@ -231,15 +231,6 @@
       white-space: pre-line;
     }
 
-    .bab-list {
-      margin: 0 0 8pt 18pt;
-      padding: 0;
-    }
-
-    .bab-list li {
-      margin-bottom: 2pt;
-    }
-
     table.kak-table {
       width: 100%;
       border-collapse: collapse;
@@ -346,8 +337,8 @@
 
       <div class="meta-grid">
         <div class="field">
-          <label for="klasterNama">Klaster / Unit</label>
-          <input type="text" id="klasterNama" value="Klaster 3" />
+          <label for="pelayananProgramNama">Nama Pelayanan / Program</label>
+          <input type="text" id="pelayananProgramNama" value="Klaster 3" />
         </div>
         <div class="field">
           <label for="tahunKak">Tahun</label>
@@ -668,7 +659,6 @@
     }
 
     function renderAll() {
-      // Update nomor urut pada form
       Array.from(rincianContainer.children).forEach((el, i) => {
         el.querySelector('.r-label').textContent = `Kegiatan Pokok #${i + 1}`;
       });
@@ -677,13 +667,13 @@
       });
 
       const judul = document.getElementById('judulKegiatan').value.trim();
-      const klaster = document.getElementById('klasterNama').value.trim();
+      const pelayananProgram = document.getElementById('pelayananProgramNama').value.trim();
       const tahun = document.getElementById('tahunKak').value.trim() || '2027';
 
       const headerLines = [
         'KERANGKA ACUAN KEGIATAN (KAK)',
         judul ? judul.toUpperCase() : '',
-        klaster ? `${klaster.toUpperCase()} — PUSKESMAS KEPULAUAN SERIBU UTARA` : 'PUSKESMAS KEPULAUAN SERIBU UTARA',
+        pelayananProgram ? `${pelayananProgram.toUpperCase()} — PUSKESMAS KEPULAUAN SERIBU UTARA` : 'PUSKESMAS KEPULAUAN SERIBU UTARA',
         `TAHUN ${escapeHtml(tahun)}`
       ].filter(Boolean);
 
@@ -706,7 +696,6 @@
         document.getElementById(targetId).textContent = val || fallback;
       });
 
-      // Tabel IV
       const rincianCards = Array.from(rincianContainer.querySelectorAll('.item-card'));
       document.getElementById('pRincianBody').innerHTML = rincianCards.map((card, idx) => {
         const pokok = card.querySelector('.r-pokok').value.trim();
@@ -720,7 +709,6 @@
         `;
       }).join('');
 
-      // Tabel IX
       const jadwalCards = Array.from(jadwalContainer.querySelectorAll('.item-card'));
       document.getElementById('pJadwalBody').innerHTML = jadwalCards.map((card, idx) => {
         const nama = card.querySelector('.j-nama').value.trim();
@@ -739,7 +727,6 @@
         `;
       }).join('');
 
-      // Blok Tanda Tangan
       const kotaTgl = document.getElementById('kotaTanggalKAK').value.trim() || 'Jakarta,';
       const jabKlaster = document.getElementById('jabatanKlasterKAK').value.trim() || 'PJ Klaster .......';
       const namaKlaster = document.getElementById('namaKlasterKAK').value.trim() || '[Nama]';
@@ -772,7 +759,7 @@
     printBtn.addEventListener('click', () => window.print());
 
     [
-      'judulKegiatan', 'klasterNama', 'tahunKak',
+      'judulKegiatan', 'pelayananProgramNama', 'tahunKak',
       'pendahuluan', 'latarBelakang', 'tujuan',
       'caraMelaksanakan', 'sasaran', 'dasarHukum',
       'sumberAnggaran', 'evaluasi', 'pencatatan',
@@ -789,6 +776,3 @@
   </script>
 </body>
 </html>
-```[cite: 10]
-
-Tinggal simpan sebagai `index.html` di repo `kerangka-acuan-kegiatan` kamu, lalu cek pratinjau cetak/PDF-nya[cite: 10]. Ada lagi yang mau disesuaikan di form KAK ini?
